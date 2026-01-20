@@ -1,0 +1,38 @@
+<aside class="sidebar glass-card h-full flex flex-column justify-content-between">
+    <div class="flex flex-column gap-5">
+        <div class="logo-container flex align-items-center gap-3 px-3">
+            <i class="pi pi-bolt text-3xl text-primary neon-glow"></i>
+            <span class="text-2xl font-bold text-gradient">PuntoVenta</span>
+        </div>
+
+        <nav class="flex flex-column gap-2 mt-4">
+            @for (item of items(); track item.label) {
+            <a [routerLink]="item.routerLink" routerLinkActive="active-link"
+                class="nav-link p-ripple flex align-items-center gap-3 px-3 py-3 border-round-xl transition-all transition-duration-300">
+                <i [class]="item.icon" class="text-xl"></i>
+                <span class="font-medium">{{ item.label }}</span>
+            </a>
+            }
+        </nav>
+    </div>
+
+    <div class="user-profile mt-auto pt-4 border-top-1 border-white-alpha-10">
+        <div class="flex flex-column gap-3">
+            <div class="flex align-items-center gap-3 px-3">
+                <div class="avatar-circle flex align-items-center justify-content-center text-xl font-bold">
+                    {{ authService.currentUser()?.name?.charAt(0) }}
+                </div>
+                <div class="flex flex-column">
+                    <span class="font-bold text-white">{{ authService.currentUser()?.name }}</span>
+                    <span class="text-xs text-400 capitalize">{{ authService.currentUser()?.role }}</span>
+                </div>
+            </div>
+
+            <button (click)="logout()"
+                class="logout-btn w-full p-3 flex align-items-center justify-content-center gap-2 border-round-xl transition-all transition-duration-300 cursor-pointer border-none">
+                <i class="pi pi-power-off"></i>
+                <span>Cerrar Sesión</span>
+            </button>
+        </div>
+    </div>
+</aside>

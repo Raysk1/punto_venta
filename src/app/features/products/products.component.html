@@ -1,0 +1,92 @@
+<div class="h-full flex flex-column gap-3">
+    <p-toast></p-toast>
+
+    <div class="glass-card flex-grow-1 flex flex-column h-full border-round-xl p-0 overflow-hidden">
+        <!-- Header -->
+        <div class="flex align-items-center justify-content-between p-4 border-bottom-1 border-white-alpha-10">
+            <div class="flex align-items-center gap-3">
+                <i class="pi pi-box text-2xl text-primary neon-glow"></i>
+                <h2 class="m-0 text-xl font-bold">Inventario de Productos</h2>
+            </div>
+            <p-button label="Nuevo Producto" icon="pi pi-plus" (click)="showCreateDialog()"
+                styleClass="p-button-rounded p-button-outlined border-white-alpha-30 text-white hover:bg-white-alpha-10"></p-button>
+        </div>
+
+        <div class="flex-grow-1 overflow-hidden p-3">
+            <p-table [value]="products()" [paginator]="true" [rows]="10" [globalFilterFields]="['name','barcode']"
+                [scrollable]="true" scrollHeight="flex" styleClass="p-datatable-lg h-full"
+                [tableStyle]="{'min-width': '50rem'}">
+
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th class="pl-4">Nombre</th>
+                        <th>Código Barras</th>
+                        <th>Categoría</th>
+                        <th>Precio</th>
+                        <th class="text-center">Stock</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-product>
+                    <tr class="transition-colors transition-duration-200 hover:bg-white-alpha-05">
+                        <td class="pl-4">
+                            <div class="font-bold text-white">{{product.name}}</div>
+                        </td>
+                        <td class="text-gray-400">{{product.barcode}}</td>
+                        <td><span
+                                class="px-2 py-1 border-round surface-0 text-white-alpha-80 text-sm">{{product.category
+                                || 'General'}}</span></td>
+                        <td class="font-bold text-lg text-primary">{{product.price | currency}}</td>
+                        <td class="text-center">
+                            <p-tag
+                                [severity]="product.stock > 10 ? 'success' : (product.stock > 0 ? 'warn' : 'danger')"
+                                [value]="product.stock" styleClass="text-sm font-bold w-full max-w-4rem">
+                            </p-tag>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+
+    <p-dialog header="Nuevo Producto" [(visible)]="productDialogVisible" [modal]="true" [style]="{width: '450px'}"
+        styleClass="glass-dialog">
+        <div class="flex flex-column gap-4 pt-3">
+            <div class="flex flex-column gap-2">
+                <label class="font-bold text-white">Nombre del Producto *</label>
+                <input pInputText [(ngModel)]="newProduct.name" placeholder="Ej. Papas Sabritas" autofocus
+                    class="w-full" />
+            </div>
+
+            <div class="flex flex-column gap-2">
+                <label class="font-bold text-white">Código de Barras</label>
+                <input pInputText [(ngModel)]="newProduct.barcode" placeholder="Escanea o escribe..." class="w-full" />
+            </div>
+
+            <div class="grid">
+                <div class="col-6 flex flex-column gap-2">
+                    <label class="font-bold text-white">Precio *</label>
+                    <p-inputNumber [(ngModel)]="newProduct.price" mode="currency" currency="USD" locale="en-US"
+                        styleClass="w-full" [inputStyleClass]="'w-full'"></p-inputNumber>
+                </div>
+                <div class="col-6 flex flex-column gap-2">
+                    <label class="font-bold text-white">Stock Inicial</label>
+                    <p-inputNumber [(ngModel)]="newProduct.stock" styleClass="w-full"
+                        [inputStyleClass]="'w-full'"></p-inputNumber>
+                </div>
+            </div>
+
+            <div class="flex flex-column gap-2">
+                <label class="font-bold text-white">Categoría</label>
+                <input pInputText [(ngModel)]="newProduct.category" placeholder="Ej. Abarrotes" class="w-full" />
+            </div>
+        </div>
+
+        <ng-template pTemplate="footer">
+            <div class="flex gap-2 w-full mt-4">
+                <p-button label="Cancelar" icon="pi pi-times" styleClass="p-button-text flex-1"
+                    (click)="productDialogVisible = false"></p-button>
+                <p-button label="Guardar" icon="pi pi-check" styleClass="flex-1" (click)="saveProduct()"></p-button>
+            </div>
+        </ng-template>
+    </p-dialog>
+</div>

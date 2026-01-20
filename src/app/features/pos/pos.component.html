@@ -1,0 +1,244 @@
+<div class="grid h-full m-0">
+  <p-toast></p-toast>
+
+  <!-- Left Column: Product Catalog -->
+  <div class="col-12 md:col-7 lg:col-8 pb-0 pr-0 h-full flex flex-column gap-3">
+    <!-- Search Bar -->
+    <div class="glass-card flex-none py-3 px-4">
+      <div class="flex gap-3 align-items-center">
+        <span class="p-input-icon-left flex-grow-1">
+          <i class="pi pi-search text-white"></i>
+          <input type="text" pInputText class="w-full border-round-2xl text-lg"
+            placeholder="Buscar por nombre o código de barras..." [(ngModel)]="searchQuery" (keyup.enter)="search()"
+            (ngModelChange)="onSearchChange($event)" autofocus />
+        </span>
+        <p-button icon="pi pi-refresh" (click)="loadProducts()"
+          styleClass="p-button-outlined p-button-rounded border-white-alpha-30 text-white hover:bg-white-alpha-10"></p-button>
+      </div>
+    </div>
+
+    <!-- Products Table -->
+    <div class="glass-card flex-grow-1 overflow-hidden p-0 border-round-xl">
+      <p-table [value]="products()" [scrollable]="true" scrollHeight="flex" [paginator]="true" [rows]="10"
+        selectionMode="single" styleClass="p-datatable-lg h-full">
+        <ng-template pTemplate="header">
+          <tr>
+            <th class="pl-4">Producto</th>
+            <th>Precio</th>
+            <th>Stock</th>
+            <th class="text-center">Acción</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-product>
+          <tr class="transition-colors transition-duration-200 hover:bg-white-alpha-05 cursor-pointer"
+            (click)="addToCart(product)">
+            <td class="pl-4">
+              <div class="font-bold text-white text-lg">{{product.name}}</div>
+              <small class="text-gray-400">{{product.barcode}}</small>
+            </td>
+            <td class="font-bold text-xl text-primary">{{product.price | currency}}</td>
+            <td>
+              <p-tag [severity]="product.stock > 10 ? 'success' : (product.stock > 0 ? 'warn' : 'danger')"
+                [value]="product.stock + ' U.'" styleClass="text-sm font-bold">
+              </p-tag>
+            </td>
+            <td class="text-center">
+              <button pButton icon="pi pi-plus" class="p-button-rounded p-button-text p-button-success"
+                [disabled]="product.stock <= 0"></button>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+  </div>
+
+  <!-- Right Column: Cart & Checkout -->
+  <div class="col-12 md:col-5 lg:col-4 pb-0 h-full flex flex-column gap-3">
+    <div class="glass-card flex-grow-1 flex flex-column h-full border-round-xl overflow-hidden relative">
+
+      <!-- Customer Selection -->
+      <div class="flex-none p-3 border-bottom-1 border-white-alpha-10">
+        <label class="text-xs font-bold block mb-2 text-gray-400 uppercase tracking-wider">Cliente</label>
+        <div class="flex gap-2">
+          <p-select [options]="customers()" [ngModel]="selectedCustomer()"
+            (ngModelChange)="selectedCustomer.set($event)" optionLabel="name" [filter]="true" filterBy="name"
+            placeholder="Seleccionar Cliente" styleClass="w-full border-round-xl" [showClear]="true">
+          </p-select>
+          <p-button icon="pi pi-user-plus" (click)="showNewCustomerDialog()"
+            styleClass="p-button-outlined p-button-rounded border-white-alpha-30"></p-button>
+        </div>
+        <div *ngIf="selectedCustomer()" class="mt-2 text-sm flex justify-content-between px-1">
+          <span class="text-gray-400">Deuda: <span class="text-white">{{selectedCustomer()?.current_debt |
+              currency}}</span></span>
+          <span class="text-gray-400">Límite: <span class="text-primary">{{selectedCustomer()?.credit_limit |
+              currency}}</span></span>
+        </div>
+      </div>
+
+      <!-- Cart Header -->
+      <div
+        class="flex-none flex align-items-center justify-content-between p-3 border-bottom-1 border-white-alpha-10 bg-black-alpha-10">
+        <div class="flex align-items-center gap-2">
+          <i class="pi pi-shopping-cart text-xl text-primary neon-glow"></i>
+          <h2 class="m-0 text-xl font-bold">Carrito</h2>
+        </div>
+        <p-button icon="pi pi-trash" label="Limpiar" severity="danger" [text]="true" size="small" (click)="clearCart()"
+          [disabled]="cart().length === 0">
+        </p-button>
+      </div>
+
+      <!-- Cart Items -->
+      <div class="flex-grow-1 overflow-auto p-3">
+        <div *ngFor="let item of cart()"
+          class="glass-card p-3 mb-2 flex align-items-center gap-3 hover:bg-white-alpha-05 transition-all transition-duration-200">
+          <div class="flex-grow-1">
+            <div class="font-bold text-white mb-1">{{item.name}}</div>
+            <div class="text-gray-400 text-sm">{{item.price | currency}} x <span
+                class="text-white font-bold">{{item.quantity}}</span></div>
+          </div>
+          <div class="font-bold text-lg text-primary neon-glow">{{item.price * item.quantity | currency}}</div>
+          <div class="flex flex-column gap-1">
+            <button pButton icon="pi pi-plus" class="p-button-rounded p-button-text p-button-sm w-2rem h-2rem"
+              (click)="updateQuantity(item, 1)"></button>
+            <button pButton icon="pi pi-minus"
+              class="p-button-rounded p-button-text p-button-secondary p-button-sm w-2rem h-2rem"
+              (click)="updateQuantity(item, -1)"></button>
+          </div>
+        </div>
+
+        <div *ngIf="cart().length === 0"
+          class="h-full flex flex-column align-items-center justify-content-center text-gray-500 opacity-50">
+          <i class="pi pi-shopping-cart text-6xl mb-3"></i>
+          <span>Carrito Vacío</span>
+        </div>
+      </div>
+
+      <!-- Totals & Actions -->
+      <div class="flex-none p-4 surface-overlay border-top-1 border-white-alpha-10">
+        <div class="glass-card mb-3 p-3 flex justify-content-between align-items-center border-primary-500 border-2">
+          <span class="text-xl font-bold text-white">Total</span>
+          <span class="text-3xl font-bold text-primary neon-glow">{{total() | currency}}</span>
+        </div>
+
+        <p-button label="Cobrar" icon="pi pi-check" styleClass="w-full p-button-lg shadow-4 border-round-xl"
+          (click)="showPaymentDialog()" [disabled]="cart().length === 0">
+        </p-button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Payment Dialog -->
+<p-dialog header="Confirmar Venta" [(visible)]="paymentDialogVisible" [modal]="true" [style]="{width: '450px'}"
+  styleClass="glass-dialog">
+  <div class="flex flex-column gap-4">
+    <div class="text-center py-4 glass-card mb-2">
+      <div class="text-gray-400 mb-2 uppercase text-xs tracking-wider">Total a Pagar</div>
+      <div class="text-6xl font-bold text-primary neon-glow">{{total() | currency}}</div>
+    </div>
+
+    <!-- Sale Type: Cash vs Credit -->
+    <div class="flex flex-column gap-2" *ngIf="selectedCustomer()">
+      <label class="font-bold text-white">Tipo de Venta</label>
+      <div class="flex gap-2">
+        <div
+          class="flex-1 p-3 border-1 border-round-xl cursor-pointer text-center transition-all transition-duration-200"
+          [class.border-primary]="saleType() === 'cash'" [class.bg-primary-500]="saleType() === 'cash'"
+          [class.bg-primary-alpha-10]="saleType() === 'cash'" [class.surface-card]="saleType() !== 'cash'"
+          (click)="saleType.set('cash')">
+          <i class="pi pi-wallet text-2xl mb-2 block"></i>Contado
+        </div>
+        <div
+          class="flex-1 p-3 border-1 border-round-xl cursor-pointer text-center transition-all transition-duration-200"
+          [class.border-primary]="saleType() === 'credit'" [class.bg-primary-500]="saleType() === 'credit'"
+          [class.bg-primary-alpha-10]="saleType() === 'credit'" [class.surface-card]="saleType() !== 'credit'"
+          (click)="saleType.set('credit')">
+          <i class="pi pi-calendar text-2xl mb-2 block"></i>Crédito
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="saleType() === 'credit' && selectedCustomer()"
+      class="p-3 bg-red-500 bg-opacity-10 border-round-xl border-1 border-red-500">
+      <div class="flex justify-content-between mb-2">
+        <span>Crédito Disponible:</span>
+        <span class="font-bold">{{selectedCustomer()!.credit_limit - selectedCustomer()!.current_debt |
+          currency}}</span>
+      </div>
+      <div class="flex justify-content-between"
+        [class.text-red-400]="(selectedCustomer()!.credit_limit - selectedCustomer()!.current_debt) < total()">
+        <span>Saldo Nuevo:</span>
+        <span class="font-bold">{{selectedCustomer()!.current_debt + total() | currency}}</span>
+      </div>
+      <small class="text-red-400 block mt-2 font-bold"
+        *ngIf="(selectedCustomer()!.credit_limit - selectedCustomer()!.current_debt) < total()">
+        <i class="pi pi-exclamation-triangle"></i> Excede el límite de crédito
+      </small>
+    </div>
+
+    <!-- Payment Method (Only for Cash Sales) -->
+    <div class="flex flex-column gap-2" *ngIf="saleType() === 'cash'">
+      <label class="font-bold text-white">Método de Pago</label>
+      <div class="flex gap-2">
+        <div
+          class="flex-1 p-3 border-1 border-round-xl cursor-pointer text-center transition-all transition-duration-200"
+          [class.border-primary]="paymentMethod() === 'cash'" [class.bg-primary-500]="paymentMethod() === 'cash'"
+          [class.bg-primary-alpha-20]="paymentMethod() === 'cash'" [class.surface-card]="paymentMethod() !== 'cash'"
+          (click)="paymentMethod.set('cash')">
+          <i class="pi pi-money-bill text-2xl mb-2 block"></i>Efectivo
+        </div>
+        <div
+          class="flex-1 p-3 border-1 border-round-xl cursor-pointer text-center transition-all transition-duration-200"
+          [class.border-primary]="paymentMethod() === 'card'" [class.bg-primary-500]="paymentMethod() === 'card'"
+          [class.bg-primary-alpha-20]="paymentMethod() === 'card'" [class.surface-card]="paymentMethod() !== 'card'"
+          (click)="paymentMethod.set('card')">
+          <i class="pi pi-credit-card text-2xl mb-2 block"></i>Tarjeta
+        </div>
+      </div>
+    </div>
+
+    <div class="flex flex-column gap-2" *ngIf="saleType() === 'cash' && paymentMethod() === 'cash'">
+      <label class="font-bold text-white">Efectivo Recibido</label>
+      <p-inputNumber [ngModel]="cashReceived()" (ngModelChange)="cashReceived.set($event)" mode="currency"
+        currency="USD" locale="en-US" styleClass="w-full" [inputStyleClass]="'w-full text-xl font-bold text-center'"
+        [min]="total()" [autofocus]="true">
+      </p-inputNumber>
+      <div class="flex justify-content-between mt-2 p-3 glass-card border-round-xl" *ngIf="cashReceived() >= total()">
+        <span class="font-bold text-xl">Cambio:</span>
+        <span class="font-bold text-2xl text-green-400 neon-glow">{{cashReceived() - total() | currency}}</span>
+      </div>
+    </div>
+  </div>
+
+  <ng-template pTemplate="footer">
+    <div class="flex gap-2 w-full">
+      <p-button label="Cancelar" icon="pi pi-times" (click)="paymentDialogVisible = false"
+        styleClass="p-button-text flex-1"></p-button>
+      <p-button label="Completar Venta" icon="pi pi-check" styleClass="flex-1 p-button-lg" (click)="completeSale()"
+        [disabled]="!isValidSale()">
+      </p-button>
+    </div>
+  </ng-template>
+</p-dialog>
+
+<!-- New Customer Dialog -->
+<p-dialog header="Nuevo Cliente" [(visible)]="newCustomerDialogVisible" [modal]="true" [style]="{width: '400px'}">
+  <div class="flex flex-column gap-3 pt-3">
+    <div class="flex flex-column gap-2">
+      <label class="text-white">Nombre</label>
+      <input pInputText [(ngModel)]="newCustomer.name" class="w-full" />
+    </div>
+    <div class="flex flex-column gap-2">
+      <label class="text-white">Teléfono</label>
+      <input pInputText [(ngModel)]="newCustomer.phone" class="w-full" />
+    </div>
+    <div class="flex flex-column gap-2">
+      <label class="text-white">Límite de Crédito</label>
+      <p-inputNumber [(ngModel)]="newCustomer.credit_limit" mode="currency" currency="USD" locale="en-US"
+        styleClass="w-full" [inputStyle]="{'width':'100%'}"></p-inputNumber>
+    </div>
+  </div>
+  <ng-template pTemplate="footer">
+    <p-button label="Guardar" (click)="saveNewCustomer()" styleClass="w-full"></p-button>
+  </ng-template>
+</p-dialog>

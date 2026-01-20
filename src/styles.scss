@@ -1,1 +1,130 @@
-/* You can add global styles to this file, and also import other style files */
+/* Global Styles & Contrast Improvements */
+@import "primeicons/primeicons.css";
+@import "primeflex/primeflex.css";
+
+:root {
+    /* Font */
+    --font-family: 'Outfit', sans-serif;
+
+    /* Neon Colors */
+    --neon-primary: #10b981;
+    /* Emerald 500 */
+    --neon-secondary: #06b6d4;
+    /* Cyan 500 */
+    --neon-accent: #8b5cf6;
+    /* Violet 500 */
+
+    /* Surface Colors (Dark) */
+    --surface-a: #0f172a;
+    /* Slate 900 */
+    --surface-b: #1e293b;
+    /* Slate 800 */
+    --surface-c: #334155;
+    /* Slate 700 */
+    --surface-d: #475569;
+    /* Slate 600 */
+
+    /* Glassmorphism */
+    --glass-bg: rgba(30, 41, 59, 0.7);
+    --glass-border: 1px solid rgba(255, 255, 255, 0.1);
+    --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+    --glass-blur: blur(12px);
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    font-family: var(--font-family);
+    background-color: #020617;
+    /* Slate 950 - Deep Dark Background */
+    color: #e2e8f0;
+    /* Slate 200 */
+}
+
+/* Typography Overrides */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: white;
+    font-weight: 600;
+}
+
+/* Glass Card Utility */
+.glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    border: var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    border-radius: 16px;
+    padding: 1.5rem;
+}
+
+/* Neon Text Gradient */
+.text-gradient {
+    background: linear-gradient(to right, var(--neon-primary), var(--neon-secondary));
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+/* PrimeNG Overrides for Glassmorphism */
+.p-component {
+    font-family: var(--font-family);
+}
+
+.p-card {
+    background: var(--glass-bg) !important;
+    border: var(--glass-border) !important;
+    color: #e2e8f0 !important;
+    backdrop-filter: var(--glass-blur);
+}
+
+.p-card-title {
+    color: white !important;
+}
+
+.p-menubar {
+    background: rgba(15, 23, 42, 0.8) !important;
+    border: none !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05) !important;
+}
+
+/* Input Fields */
+.p-inputtext {
+    background: rgba(255, 255, 255, 0.05) !important;
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    color: white !important;
+}
+
+.p-inputtext:focus {
+    border-color: var(--neon-primary) !important;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2) !important;
+}
+
+/* Tables */
+.p-datatable-header {
+    background: transparent !important;
+    color: white !important;
+    border: none !important;
+}
+
+.p-datatable-thead>tr>th {
+    background: rgba(255, 255, 255, 0.03) !important;
+    color: var(--neon-secondary) !important;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1) !important;
+}
+
+.p-datatable-tbody>tr {
+    background: transparent !important;
+    color: #cbd5e1 !important;
+}
+
+.p-datatable-tbody>tr:hover {
+    background: rgba(255, 255, 255, 0.05) !important;
+}

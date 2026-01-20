@@ -1,0 +1,114 @@
+<div class="h-full flex flex-column gap-3">
+    <p-toast></p-toast>
+    <p-confirmDialog [style]="{width: '450px'}" styleClass="glass-dialog"></p-confirmDialog>
+
+    <div class="glass-card flex-grow-1 flex flex-column h-full border-round-xl p-0 overflow-hidden">
+        <div class="flex align-items-center justify-content-between p-4 border-bottom-1 border-white-alpha-10">
+            <div class="flex align-items-center gap-3">
+                <i class="pi pi-users text-2xl text-primary neon-glow"></i>
+                <h2 class="m-0 text-xl font-bold">Gestión de Usuarios</h2>
+            </div>
+            <p-button label="Nuevo Usuario" icon="pi pi-plus" (click)="openNew()"
+                styleClass="p-button-rounded p-button-outlined border-white-alpha-30 text-white hover:bg-white-alpha-10"></p-button>
+        </div>
+
+        <div class="flex-grow-1 overflow-hidden p-3">
+            <p-table [value]="users()" [paginator]="true" [rows]="10" responsiveLayout="scroll"
+                styleClass="p-datatable-lg h-full">
+                <ng-template pTemplate="header">
+                    <tr>
+                        <th class="pl-4">Nombre</th>
+                        <th>Usuario</th>
+                        <th>Rol (Permisos)</th>
+                        <th class="text-right pr-4">Acciones</th>
+                    </tr>
+                </ng-template>
+                <ng-template pTemplate="body" let-user>
+                    <tr class="transition-colors hover:bg-white-alpha-05">
+                        <td class="pl-4 font-bold text-white">{{user.name}}</td>
+                        <td class="text-gray-400">{{user.username}}</td>
+                        <td>
+                            <p-tag [value]="user.role === 'admin' ? 'ADMINISTRADOR' : 'CAJERO'"
+                                [severity]="user.role === 'admin' ? 'success' : 'info'"
+                                [icon]="user.role === 'admin' ? 'pi pi-shield' : 'pi pi-user'"
+                                styleClass="text-xs font-bold uppercase">
+                            </p-tag>
+                        </td>
+                        <td class="text-right pr-4">
+                            <button pButton pRipple icon="pi pi-pencil"
+                                class="p-button-rounded p-button-text p-button-success mr-2"
+                                (click)="editUser(user)"></button>
+                            <button pButton pRipple icon="pi pi-trash"
+                                class="p-button-rounded p-button-text p-button-danger" (click)="deleteUser(user)"
+                                [disabled]="user.id === 1"></button>
+                        </td>
+                    </tr>
+                </ng-template>
+            </p-table>
+        </div>
+    </div>
+
+    <p-dialog [(visible)]="userDialog" [style]="{width: '450px'}" header="Detalles de Usuario" [modal]="true"
+        styleClass="glass-dialog p-fluid">
+        <ng-template pTemplate="content">
+            <div class="flex flex-column gap-3 pt-3">
+                <div class="field">
+                    <label for="name" class="font-bold text-white">Nombre Completo</label>
+                    <input type="text" pInputText id="name" [(ngModel)]="user.name" required autofocus class="w-full" />
+                    <small class="p-error block mt-1" *ngIf="submitted && !user.name">El nombre es requerido.</small>
+                </div>
+                <div class="field">
+                    <label for="username" class="font-bold text-white">Nombre de Usuario (Login)</label>
+                    <input type="text" pInputText id="username" [(ngModel)]="user.username" required class="w-full" />
+                    <small class="p-error block mt-1" *ngIf="submitted && !user.username">El usuario es
+                        requerido.</small>
+                </div>
+
+                <div class="field">
+                    <label for="role" class="font-bold text-white">Rol y Permisos</label>
+                    <p-select [options]="roles" [(ngModel)]="user.role" optionLabel="label" optionValue="value"
+                        appendTo="body" styleClass="w-full">
+                    </p-select>
+
+                    <div class="mt-2 p-3 border-round-xl bg-white-alpha-05 border-1 border-white-alpha-10 text-sm"
+                        *ngIf="user.role === 'admin'">
+                        <div class="flex align-items-center gap-2 mb-1"><i class="pi pi-check text-green-400"></i><span
+                                class="text-gray-300">Acceso Total</span></div>
+                        <div class="flex align-items-center gap-2 mb-1"><i class="pi pi-check text-green-400"></i><span
+                                class="text-gray-300">Gestión de Usuarios</span></div>
+                        <div class="flex align-items-center gap-2"><i class="pi pi-check text-green-400"></i><span
+                                class="text-gray-300">Inventario y Reportes</span></div>
+                    </div>
+
+                    <div class="mt-2 p-3 border-round-xl bg-white-alpha-05 border-1 border-white-alpha-10 text-sm"
+                        *ngIf="user.role === 'cashier'">
+                        <div class="flex align-items-center gap-2 mb-1"><i class="pi pi-check text-green-400"></i><span
+                                class="text-gray-300">Punto de Venta</span></div>
+                        <div class="flex align-items-center gap-2 mb-1"><i class="pi pi-times text-red-400"></i><span
+                                class="text-gray-500">Sin acceso a Reportes</span></div>
+                        <div class="flex align-items-center gap-2"><i class="pi pi-times text-red-400"></i><span
+                                class="text-gray-500">Sin acceso a Configuración</span></div>
+                    </div>
+                </div>
+
+                <div class="field">
+                    <label for="password" class="font-bold text-white">Contraseña</label>
+                    <p-password id="password" [(ngModel)]="user.password" [toggleMask]="true" [feedback]="false"
+                        styleClass="w-full" [inputStyleClass]="'w-full'"></p-password>
+                    <small class="block mt-1 text-gray-500" *ngIf="isEdit">Dejar en blanco para mantener la
+                        actual.</small>
+                    <small class="p-error block mt-1" *ngIf="submitted && !isEdit && !user.password">La contraseña es
+                        requerida.</small>
+                </div>
+            </div>
+        </ng-template>
+
+        <ng-template pTemplate="footer">
+            <div class="flex gap-2 w-full mt-4">
+                <button pButton pRipple label="Cancelar" icon="pi pi-times" class="p-button-text flex-1"
+                    (click)="userDialog = false"></button>
+                <button pButton pRipple label="Guardar" icon="pi pi-check" class="flex-1" (click)="saveUser()"></button>
+            </div>
+        </ng-template>
+    </p-dialog>
+</div>

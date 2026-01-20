@@ -1,0 +1,39 @@
+<div class="login-container relative w-full h-full flex align-items-center justify-content-center overflow-hidden">
+    <!-- Background Effects -->
+    <div class="absolute w-30rem h-30rem bg-primary-500 opacity-20 border-circle blur-3xl"
+        style="top: -10%; left: -10%"></div>
+    <div class="absolute w-30rem h-30rem bg-cyan-500 opacity-20 border-circle blur-3xl"
+        style="bottom: -10%; right: -10%"></div>
+
+    <div class="glass-card flex flex-column gap-4 w-full max-w-25rem relative z-1 p-5">
+        <div class="text-center mb-2">
+            <i class="pi pi-bolt text-5xl text-primary mb-3 neon-glow"></i>
+            <h1 class="text-3xl font-bold m-0 text-gradient">Punto de Venta</h1>
+            <p class="text-400 mt-2">Inicia sesión para continuar</p>
+        </div>
+
+        <div class="flex flex-column gap-3">
+            <div class="flex flex-column gap-2">
+                <label for="username" class="font-medium text-white">Usuario</label>
+                <span class="p-input-icon-left w-full">
+                    <i class="pi pi-user z-1"></i>
+                    <input id="username" type="text" pInputText [(ngModel)]="username" [disabled]="loading"
+                        (keyup.enter)="login()" class="w-full" placeholder="Ingresa tu usuario" autofocus />
+                </span>
+            </div>
+
+            <div class="flex flex-column gap-2">
+                <label for="password" class="font-medium text-white">Contraseña</label>
+                <div class="w-full">
+                    <p-password id="password" [(ngModel)]="password" [feedback]="false" [toggleMask]="true"
+                        styleClass="w-full" [inputStyle]="{'width':'100%'}" [disabled]="loading" (keyup.enter)="login()"
+                        placeholder="Ingresa tu contraseña"></p-password>
+                </div>
+            </div>
+
+            <p-button label="Ingresar" icon="pi pi-sign-in" (click)="login()" [loading]="loading"
+                styleClass="w-full mt-4 p-button-lg border-round-xl"></p-button>
+        </div>
+    </div>
+</div>
+<p-toast></p-toast>

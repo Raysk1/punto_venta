@@ -1,0 +1,92 @@
+<div class="h-full flex flex-column gap-3">
+    <div class="glass-card flex-none p-4 flex align-items-center gap-3 border-bottom-1 border-white-alpha-10 mb-2">
+        <i class="pi pi-chart-bar text-2xl text-primary neon-glow"></i>
+        <h2 class="m-0 text-xl font-bold">Reporte del Día</h2>
+    </div>
+
+    <div class="grid" *ngIf="data()">
+        <div class="col-12 md:col-4">
+            <div
+                class="glass-card p-4 border-primary border-left-3 bg-primary-500 bg-opacity-5 h-full transition-all hover:bg-opacity-10">
+                <div class="text-gray-400 text-sm mb-2 uppercase tracking-wide">Ventas Contado</div>
+                <div class="text-4xl font-bold text-primary neon-glow mb-1">{{data().cashSales.total || 0 | currency}}
+                </div>
+                <div class="text-white-alpha-50 text-sm">{{data().cashSales.count}} transacciones</div>
+            </div>
+        </div>
+        <div class="col-12 md:col-4">
+            <div
+                class="glass-card p-4 border-yellow-500 border-left-3 bg-yellow-500 bg-opacity-5 h-full transition-all hover:bg-opacity-10">
+                <div class="text-gray-400 text-sm mb-2 uppercase tracking-wide">Ventas Crédito</div>
+                <div class="text-4xl font-bold text-yellow-500 mb-1">{{data().creditSales.total || 0 | currency}}</div>
+                <div class="text-white-alpha-50 text-sm">{{data().creditSales.count}} transacciones</div>
+            </div>
+        </div>
+        <div class="col-12 md:col-4">
+            <div
+                class="glass-card p-4 border-green-500 border-left-3 bg-green-500 bg-opacity-5 h-full transition-all hover:bg-opacity-10">
+                <div class="text-gray-400 text-sm mb-2 uppercase tracking-wide">Abonos Recibidos</div>
+                <div class="text-4xl font-bold text-green-500 mb-1">{{data().payments.total || 0 | currency}}</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="grid mt-2" *ngIf="chartData">
+        <div class="col-12 md:col-6">
+            <div class="glass-card p-4 h-full flex flex-column">
+                <h3 class="mt-0 mb-4 text-white text-lg font-bold">Distribución de Ventas</h3>
+                <div class="flex-grow-1 flex justify-content-center align-items-center" style="min-height: 300px;">
+                    <p-chart type="pie" [data]="chartData" [options]="chartOptions" width="100%"
+                        height="300px"></p-chart>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 md:col-6">
+            <div class="glass-card p-0 h-full flex flex-column overflow-hidden">
+                <div class="p-4 bg-primary-900 bg-opacity-30 border-bottom-1 border-white-alpha-10">
+                    <h3 class="m-0 text-white text-lg font-bold">Corte Total (Dinero en Caja)</h3>
+                </div>
+                <div class="flex-grow-1 flex flex-column justify-content-center align-items-center p-5">
+                    <div class="text-7xl font-bold text-white text-gradient neon-glow mb-2">
+                        {{ (data().cashSales.total || 0) + (data().payments.total || 0) | currency }}
+                    </div>
+                    <div class="text-gray-400">Ventas Contado + Abonos</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="mt-2 flex-grow-1">
+        <div class="glass-card h-full p-0 flex flex-column overflow-hidden">
+            <div class="p-4 border-bottom-1 border-white-alpha-10">
+                <h3 class="m-0 text-white text-lg font-bold">Historial de Movimientos Recientes</h3>
+            </div>
+            <div class="flex-grow-1 overflow-auto p-3">
+                <p-table [value]="movements()" [rows]="10" [paginator]="true" styleClass="p-datatable-sm">
+                    <ng-template pTemplate="header">
+                        <tr>
+                            <th class="pl-4">Fecha</th>
+                            <th>Tipo</th>
+                            <th>Descripción</th>
+                            <th class="text-right pr-4">Monto</th>
+                        </tr>
+                    </ng-template>
+                    <ng-template pTemplate="body" let-m>
+                        <tr class="transition-colors hover:bg-white-alpha-05">
+                            <td class="pl-4 text-gray-400">{{m.date | date:'short'}}</td>
+                            <td>
+                                <p-tag [value]="m.kind" [severity]="m.severity"
+                                    styleClass="text-xs font-bold uppercase"></p-tag>
+                            </td>
+                            <td class="text-white">{{m.description}}</td>
+                            <td class="text-right pr-4 font-bold" [class.text-primary]="m.kind === 'VENTA'"
+                                [class.text-green-500]="m.kind === 'ABONO'">
+                                {{m.amount | currency}}
+                            </td>
+                        </tr>
+                    </ng-template>
+                </p-table>
+            </div>
+        </div>
+    </div>
+</div>
