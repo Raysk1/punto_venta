@@ -1,26 +1,26 @@
-<div class="grid h-full m-0">
+<div class="grid h-full m-0 min-h-0">
   <p-toast></p-toast>
 
   <!-- Left Column: Product Catalog -->
-  <div class="col-12 md:col-7 lg:col-8 pb-0 pr-0 h-full flex flex-column gap-3">
+  <div class="col-12 md:col-7 lg:col-8 pb-0 pr-0 h-full flex flex-column gap-3 min-h-0">
     <!-- Search Bar -->
     <div class="glass-card flex-none py-3 px-4">
       <div class="flex gap-3 align-items-center">
-        <span class="p-input-icon-left flex-grow-1">
-          <i class="pi pi-search text-white"></i>
-          <input type="text" pInputText class="w-full border-round-2xl text-lg"
+        <p-iconfield iconPosition="left" class="flex-grow-1">
+          <p-inputicon styleClass="pi pi-search text-white" />
+          <input type="text" pInputText class="w-full border-round-2xl text-lg pl-5"
             placeholder="Buscar por nombre o código de barras..." [(ngModel)]="searchQuery" (keyup.enter)="search()"
             (ngModelChange)="onSearchChange($event)" autofocus />
-        </span>
+        </p-iconfield>
         <p-button icon="pi pi-refresh" (click)="loadProducts()"
           styleClass="p-button-outlined p-button-rounded border-white-alpha-30 text-white hover:bg-white-alpha-10"></p-button>
       </div>
     </div>
 
     <!-- Products Table -->
-    <div class="glass-card flex-grow-1 overflow-hidden p-0 border-round-xl">
+    <div class="glass-card flex-grow-1 overflow-hidden p-0 border-round-xl flex flex-column min-h-0">
       <p-table [value]="products()" [scrollable]="true" scrollHeight="flex" [paginator]="true" [rows]="10"
-        selectionMode="single" styleClass="p-datatable-lg h-full">
+        selectionMode="single" styleClass="p-datatable-lg h-full flex flex-column">
         <ng-template pTemplate="header">
           <tr>
             <th class="pl-4">Producto</th>
@@ -39,7 +39,7 @@
             <td class="font-bold text-xl text-primary">{{product.price | currency}}</td>
             <td>
               <p-tag [severity]="product.stock > 10 ? 'success' : (product.stock > 0 ? 'warn' : 'danger')"
-                [value]="product.stock + ' U.'" styleClass="text-sm font-bold">
+                [value]="product.stock + (product.is_weighted ? ' kg' : ' U.')" styleClass="text-sm font-bold">
               </p-tag>
             </td>
             <td class="text-center">
@@ -53,28 +53,38 @@
   </div>
 
   <!-- Right Column: Cart & Checkout -->
-  <div class="col-12 md:col-5 lg:col-4 pb-0 h-full flex flex-column gap-3">
-    <div class="glass-card flex-grow-1 flex flex-column h-full border-round-xl overflow-hidden relative">
+  <div class="col-12 md:col-5 lg:col-4 pb-0 h-full flex flex-column gap-3 min-h-0">
 
-      <!-- Customer Selection -->
-      <div class="flex-none p-3 border-bottom-1 border-white-alpha-10">
-        <label class="text-xs font-bold block mb-2 text-gray-400 uppercase tracking-wider">Cliente</label>
+    <!-- Customer Selection (Top Card - Matches Search Bar) -->
+    <div class="glass-card flex-none p-3">
+      <div class="flex flex-column gap-2">
+        <div class="flex justify-content-between align-items-center">
+          <label class="text-xs font-bold text-gray-400 uppercase tracking-wider">Cliente</label>
+          <div class="text-xs text-primary cursor-pointer hover:underline" (click)="showNewCustomerDialog()">Nuevo
+            Cliente</div>
+        </div>
+
         <div class="flex gap-2">
           <p-select [options]="customers()" [ngModel]="selectedCustomer()"
             (ngModelChange)="selectedCustomer.set($event)" optionLabel="name" [filter]="true" filterBy="name"
-            placeholder="Seleccionar Cliente" styleClass="w-full border-round-xl" [showClear]="true">
+            placeholder="Seleccionar Cliente"
+            styleClass="w-full border-round-xl surface-transparent border-white-alpha-30" [showClear]="true"
+            appendTo="body">
           </p-select>
-          <p-button icon="pi pi-user-plus" (click)="showNewCustomerDialog()"
-            styleClass="p-button-outlined p-button-rounded border-white-alpha-30"></p-button>
         </div>
-        <div *ngIf="selectedCustomer()" class="mt-2 text-sm flex justify-content-between px-1">
-          <span class="text-gray-400">Deuda: <span class="text-white">{{selectedCustomer()?.current_debt |
-              currency}}</span></span>
-          <span class="text-gray-400">Límite: <span class="text-primary">{{selectedCustomer()?.credit_limit |
-              currency}}</span></span>
+
+        <div *ngIf="selectedCustomer()"
+          class="flex justify-content-between px-1 pt-1 border-top-1 border-white-alpha-10 mt-1">
+          <span class="text-xs text-gray-400">Deuda: <span
+              class="text-white font-bold">{{selectedCustomer()?.current_debt | currency}}</span></span>
+          <span class="text-xs text-gray-400">Límite: <span
+              class="text-primary font-bold">{{selectedCustomer()?.credit_limit | currency}}</span></span>
         </div>
       </div>
+    </div>
 
+    <!-- Cart Card (Bottom Card - Matches Table) -->
+    <div class="glass-card flex-grow-1 flex flex-column border-round-xl overflow-hidden relative min-h-0">
       <!-- Cart Header -->
       <div
         class="flex-none flex align-items-center justify-content-between p-3 border-bottom-1 border-white-alpha-10 bg-black-alpha-10">
@@ -88,13 +98,14 @@
       </div>
 
       <!-- Cart Items -->
-      <div class="flex-grow-1 overflow-auto p-3">
+      <div class="flex-grow-1 overflow-auto p-3 h-full">
         <div *ngFor="let item of cart()"
           class="glass-card p-3 mb-2 flex align-items-center gap-3 hover:bg-white-alpha-05 transition-all transition-duration-200">
           <div class="flex-grow-1">
             <div class="font-bold text-white mb-1">{{item.name}}</div>
             <div class="text-gray-400 text-sm">{{item.price | currency}} x <span
-                class="text-white font-bold">{{item.quantity}}</span></div>
+                class="text-white font-bold cursor-pointer hover:text-primary hover:underline"
+                (click)="openQuantityDialog(item)">{{item.quantity | number:'1.0-3'}}</span></div>
           </div>
           <div class="font-bold text-lg text-primary neon-glow">{{item.price * item.quantity | currency}}</div>
           <div class="flex flex-column gap-1">
@@ -240,5 +251,19 @@
   </div>
   <ng-template pTemplate="footer">
     <p-button label="Guardar" (click)="saveNewCustomer()" styleClass="w-full"></p-button>
+  </ng-template>
+</p-dialog>
+
+<!-- Quantity Edit Dialog -->
+<p-dialog header="Editar Cantidad / Peso" [(visible)]="editQuantityDialogVisible" [modal]="true"
+  [style]="{width: '300px'}" styleClass="glass-dialog">
+  <div class="flex flex-column gap-3 pt-3" *ngIf="editingItem">
+    <label class="text-white font-bold">Cantidad ({{editingItem.is_weighted ? 'Kg' : 'Unidades'}})</label>
+    <p-inputNumber [(ngModel)]="newQuantity" [minFractionDigits]="editingItem.is_weighted ? 3 : 0"
+      [maxFractionDigits]="editingItem.is_weighted ? 3 : 0" locale="en-US" [min]="0" styleClass="w-full"
+      [inputStyleClass]="'w-full text-center text-xl font-bold'" [autofocus]="true"></p-inputNumber>
+  </div>
+  <ng-template pTemplate="footer">
+    <p-button label="Guardar" icon="pi pi-check" (click)="saveQuantity()" styleClass="w-full"></p-button>
   </ng-template>
 </p-dialog>

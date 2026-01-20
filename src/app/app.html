@@ -1,16 +1,17 @@
-<div class="layout-wrapper">
+<div class="layout-wrapper h-full flex flex-column">
   <p-menubar [model]="items()" *ngIf="authService.currentUser()">
     <ng-template pTemplate="start">
       <span class="text-xl font-bold ml-2 text-primary mr-4">PuntoVenta</span>
     </ng-template>
     <ng-template pTemplate="end">
       <div class="flex align-items-center gap-3">
-          <span class="font-bold text-sm">{{authService.currentUser()?.name}} ({{authService.currentUser()?.role}})</span>
-          <p-button icon="pi pi-power-off" (click)="logout()" styleClass="p-button-rounded p-button-danger p-button-text"></p-button>
+        <span class="font-bold text-sm">{{authService.currentUser()?.name}} ({{authService.currentUser()?.role}})</span>
+        <p-button icon="pi pi-power-off" (click)="logout()"
+          styleClass="p-button-rounded p-button-danger p-button-text"></p-button>
       </div>
     </ng-template>
   </p-menubar>
-  <div class="layout-content">
+  <div class="layout-content flex-grow-1 overflow-hidden min-h-0">
     <router-outlet></router-outlet>
   </div>
 </div>

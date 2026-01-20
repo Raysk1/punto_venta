@@ -24,6 +24,7 @@
                         <th>Categoría</th>
                         <th>Precio</th>
                         <th class="text-center">Stock</th>
+                        <th></th>
                     </tr>
                 </ng-template>
                 <ng-template pTemplate="body" let-product>
@@ -37,10 +38,14 @@
                                 || 'General'}}</span></td>
                         <td class="font-bold text-lg text-primary">{{product.price | currency}}</td>
                         <td class="text-center">
-                            <p-tag
-                                [severity]="product.stock > 10 ? 'success' : (product.stock > 0 ? 'warn' : 'danger')"
-                                [value]="product.stock" styleClass="text-sm font-bold w-full max-w-4rem">
+                            <p-tag [severity]="product.stock > 10 ? 'success' : (product.stock > 0 ? 'warn' : 'danger')"
+                                [value]="product.stock + (product.is_weighted ? ' kg' : ' U.')"
+                                styleClass="text-sm font-bold w-full max-w-4rem">
                             </p-tag>
+                        </td>
+                        <td class="text-center">
+                            <p-button icon="pi pi-pencil" styleClass="p-button-text p-button-sm text-primary"
+                                (click)="editProduct(product)"></p-button>
                         </td>
                     </tr>
                 </ng-template>
@@ -48,8 +53,8 @@
         </div>
     </div>
 
-    <p-dialog header="Nuevo Producto" [(visible)]="productDialogVisible" [modal]="true" [style]="{width: '450px'}"
-        styleClass="glass-dialog">
+    <p-dialog [header]="newProduct.id ? 'Editar Producto' : 'Nuevo Producto'" [(visible)]="productDialogVisible"
+        [modal]="true" [style]="{width: '450px'}" styleClass="glass-dialog">
         <div class="flex flex-column gap-4 pt-3">
             <div class="flex flex-column gap-2">
                 <label class="font-bold text-white">Nombre del Producto *</label>
@@ -70,8 +75,13 @@
                 </div>
                 <div class="col-6 flex flex-column gap-2">
                     <label class="font-bold text-white">Stock Inicial</label>
-                    <p-inputNumber [(ngModel)]="newProduct.stock" styleClass="w-full"
-                        [inputStyleClass]="'w-full'"></p-inputNumber>
+                    <p-inputNumber [(ngModel)]="newProduct.stock" styleClass="w-full" [inputStyleClass]="'w-full'"
+                        [minFractionDigits]="newProduct.is_weighted ? 3 : 0"
+                        [maxFractionDigits]="newProduct.is_weighted ? 3 : 0" locale="en-US"></p-inputNumber>
+                </div>
+                <div class="col-12 flex align-items-center gap-2">
+                    <p-checkbox [(ngModel)]="newProduct.is_weighted" [binary]="true" inputId="isWeighted"></p-checkbox>
+                    <label for="isWeighted" class="text-white">Se vende por peso / granel</label>
                 </div>
             </div>
 

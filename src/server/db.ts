@@ -20,7 +20,8 @@ export function initDB() {
       barcode TEXT UNIQUE,
       price REAL NOT NULL,
       stock INTEGER DEFAULT 0,
-      category TEXT
+      category TEXT,
+      is_weighted BOOLEAN DEFAULT 0
     );
   `);
 
@@ -54,10 +55,11 @@ export function initDB() {
   `);
 
   // Try to add columns if table existed but without new fields (Migration shim)
-  try { db.exec("ALTER TABLE sales ADD COLUMN customer_id INTEGER REFERENCES customers(id)"); } catch {}
-  try { db.exec("ALTER TABLE sales ADD COLUMN type TEXT DEFAULT 'cash'"); } catch {}
-  try { db.exec("ALTER TABLE sales ADD COLUMN status TEXT DEFAULT 'paid'"); } catch {}
-  try { db.exec("ALTER TABLE sales ADD COLUMN remaining_balance REAL DEFAULT 0"); } catch {}
+  try { db.exec("ALTER TABLE products ADD COLUMN is_weighted BOOLEAN DEFAULT 0"); } catch { }
+  try { db.exec("ALTER TABLE sales ADD COLUMN customer_id INTEGER REFERENCES customers(id)"); } catch { }
+  try { db.exec("ALTER TABLE sales ADD COLUMN type TEXT DEFAULT 'cash'"); } catch { }
+  try { db.exec("ALTER TABLE sales ADD COLUMN status TEXT DEFAULT 'paid'"); } catch { }
+  try { db.exec("ALTER TABLE sales ADD COLUMN remaining_balance REAL DEFAULT 0"); } catch { }
 
   db.exec(`
     CREATE TABLE IF NOT EXISTS sale_items (

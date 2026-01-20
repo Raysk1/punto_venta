@@ -4,12 +4,15 @@ import { HttpClient } from '@angular/common/http';
 import { CardModule } from 'primeng/card';
 import { ChartModule } from 'primeng/chart';
 import { TableModule } from 'primeng/table';
+import { SelectButtonModule } from 'primeng/selectbutton';
+import { ButtonModule } from 'primeng/button';
 import { TagModule } from 'primeng/tag';
+import { FormsModule } from '@angular/forms';
 
 @Component({
     selector: 'app-reports',
     standalone: true,
-    imports: [CommonModule, CardModule, ChartModule, TableModule, TagModule],
+    imports: [CommonModule, CardModule, ChartModule, TableModule, TagModule, SelectButtonModule, ButtonModule, FormsModule],
     templateUrl: './reports.component.html'
 })
 export class ReportsComponent implements OnInit {
@@ -20,21 +23,49 @@ export class ReportsComponent implements OnInit {
     chartData: any;
     chartOptions: any;
 
+    currentPeriod = signal<'daily' | 'weekly' | 'monthly'>('daily');
+    periodLabel = signal<string>('Reporte del Día');
+
     ngOnInit() {
-        this.loadDailyReport();
-        this.loadHistory();
+        this.loadReport('daily');
+        // this.loadHistory(); // Handled by loadReport
         this.initChartOptions();
     }
 
-    loadDailyReport() {
-        this.http.get<any>('/api/reports/daily').subscribe(res => {
-            this.data.set(res);
+    setPeriod(period: 'daily' | 'weekly' | 'monthly') {
+        this.currentPeriod.set(period);
+        switch (period) {
+            case 'daily': this.periodLabel.set('Reporte del Día'); break;
+            case 'weekly': this.periodLabel.set('Reporte Semanal'); break;
+            case 'monthly': this.periodLabel.set('Reporte Mensual'); break;
+        }
+        this.loadReport(period);
+    }
+
+    loadReport(period: string) {
+        this.http.get<any>(`/api/reports/${period}`).subscribe(res => {
+            if (res.startDate) {
+                // weekly/monthly
+                this.data.set(res);
+                this.loadHistory(res.startDate);
+            } else {
+                // daily (matches current format)
+                this.data.set(res);
+                // For daily, we can optionally pass today's date or leave empty (which returns last 100)
+                // If we want STRICT sync, we should pass date. 
+                // However, daily report returns 'date' field, typically 'YYYY-MM-DD'.
+                this.loadHistory(res.date);
+            }
             this.updateChart(res);
         });
     }
 
-    loadHistory() {
-        this.http.get<any[]>('/api/reports/history').subscribe(res => {
+    loadHistory(startDate?: string) {
+        let url = '/api/reports/history';
+        if (startDate) {
+            url += `?startDate=${startDate}`;
+        }
+        this.http.get<any[]>(url).subscribe(res => {
             this.movements.set(res);
         });
     }

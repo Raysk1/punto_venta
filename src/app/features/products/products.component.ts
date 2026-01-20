@@ -10,9 +10,10 @@ import { CardModule } from 'primeng/card';
 import { DialogModule } from 'primeng/dialog';
 import { InputTextModule } from 'primeng/inputtext';
 import { InputNumberModule } from 'primeng/inputnumber';
+import { CheckboxModule } from 'primeng/checkbox';
 import { ToastModule } from 'primeng/toast';
 import { MessageService } from 'primeng/api';
-import {Tag} from 'primeng/tag';
+import { Tag } from 'primeng/tag';
 
 @Component({
   selector: 'app-products',
@@ -26,6 +27,7 @@ import {Tag} from 'primeng/tag';
     DialogModule,
     InputTextModule,
     InputNumberModule,
+    CheckboxModule,
     ToastModule,
     Tag
   ],
@@ -50,6 +52,11 @@ export class ProductsComponent implements OnInit {
     this.products.set(this.posService.products());
   }
 
+  editProduct(product: Product) {
+    this.newProduct = { ...product };
+    this.productDialogVisible = true;
+  }
+
   showCreateDialog() {
     this.newProduct = { stock: 0 };
     this.productDialogVisible = true;
@@ -62,12 +69,19 @@ export class ProductsComponent implements OnInit {
     }
 
     try {
-      await this.posService.createProduct(this.newProduct);
-      this.messageService.add({ severity: 'success', summary: 'Producto Creado' });
+      if (this.newProduct.id) {
+        // Update
+        await this.posService.updateProduct(this.newProduct.id, this.newProduct);
+        this.messageService.add({ severity: 'success', summary: 'Producto Actualizado' });
+      } else {
+        // Create
+        await this.posService.createProduct(this.newProduct);
+        this.messageService.add({ severity: 'success', summary: 'Producto Creado' });
+      }
       this.productDialogVisible = false;
       this.loadProducts();
     } catch (error) {
-      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo crear el producto (¿Código de barras duplicado?)' });
+      this.messageService.add({ severity: 'error', summary: 'Error', detail: 'No se pudo guardar el producto' });
     }
   }
 }

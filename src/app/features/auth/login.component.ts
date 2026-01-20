@@ -10,11 +10,14 @@ import { ButtonModule } from 'primeng/button';
 import { PasswordModule } from 'primeng/password';
 import { MessageService } from 'primeng/api';
 import { ToastModule } from 'primeng/toast';
+import { IconFieldModule } from 'primeng/iconfield';
+import { InputIconModule } from 'primeng/inputicon';
+
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, CardModule, InputTextModule, ButtonModule, PasswordModule, ToastModule],
+  imports: [CommonModule, FormsModule, CardModule, InputTextModule, ButtonModule, PasswordModule, ToastModule, IconFieldModule, InputIconModule],
   providers: [MessageService],
   templateUrl: './login.component.html',
   styles: [`

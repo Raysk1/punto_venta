@@ -5,6 +5,7 @@ export interface Product {
   price: number;
   stock: number;
   category: string;
+  is_weighted?: boolean;
 }
 
 export interface CartItem extends Product {

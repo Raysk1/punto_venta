@@ -16,6 +16,9 @@ import { MessageService } from 'primeng/api';
 import { InputNumberModule } from 'primeng/inputnumber';
 import { TagModule } from 'primeng/tag';
 import { Select } from 'primeng/select';
+import { IconFieldModule } from 'primeng/iconfield';
+import { InputIconModule } from 'primeng/inputicon';
+
 
 @Component({
   selector: 'app-pos',
@@ -31,7 +34,9 @@ import { Select } from 'primeng/select';
     ToastModule,
     InputNumberModule,
     TagModule,
-    Select
+    Select,
+    IconFieldModule,
+    InputIconModule
   ],
   providers: [MessageService],
   templateUrl: './pos.component.html',
@@ -120,6 +125,11 @@ export class PosComponent implements OnInit {
     this.posService.products.set(results);
   }
 
+  // Quantity Edit Dialog
+  editQuantityDialogVisible = false;
+  editingItem: CartItem | null = null;
+  newQuantity = 0;
+
   addToCart(product: Product) {
     this.cart.update(items => {
       const existing = items.find(i => i.id === product.id);
@@ -135,6 +145,8 @@ export class PosComponent implements OnInit {
       return items.map(i => {
         if (i.id === item.id) {
           const newQty = i.quantity + change;
+          // Allow decimals if change is small? For now, button clicks are +/- 1. 
+          // Use dialog for decimals.
           return newQty > 0 ? { ...i, quantity: newQty } : i;
         }
         return i;
@@ -143,6 +155,25 @@ export class PosComponent implements OnInit {
 
     if (item.quantity + change <= 0) {
       this.cart.update(items => items.filter(i => i.id !== item.id));
+    }
+  }
+
+  openQuantityDialog(item: CartItem) {
+    this.editingItem = item;
+    this.newQuantity = item.quantity;
+    this.editQuantityDialogVisible = true;
+  }
+
+  saveQuantity() {
+    if (this.editingItem && this.newQuantity > 0) {
+      // Validate integer if not weighted
+      if (!this.editingItem.is_weighted && !Number.isInteger(this.newQuantity)) {
+        this.messageService.add({ severity: 'warn', summary: 'Cantidad Inválida', detail: 'Este producto solo se vende por unidades enteras.' });
+        return;
+      }
+      this.cart.update(items => items.map(i => i.id === this.editingItem!.id ? { ...i, quantity: this.newQuantity } : i));
+      this.editQuantityDialogVisible = false;
+      this.editingItem = null;
     }
   }
 

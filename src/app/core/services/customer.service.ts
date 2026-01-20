@@ -29,8 +29,12 @@ export class CustomerService {
     return firstValueFrom(this.http.post<Customer>(`${this.apiUrl}/customers`, customer));
   }
 
+  async updateCustomer(id: number, customer: Partial<Customer>) {
+    return firstValueFrom(this.http.put<Customer>(`${this.apiUrl}/customers/${id}`, customer));
+  }
+
   async getCustomerHistory(id: number) {
-    return firstValueFrom(this.http.get<{sales: any[], payments: any[]}>(`${this.apiUrl}/customers/${id}/history`));
+    return firstValueFrom(this.http.get<{ sales: any[], payments: any[] }>(`${this.apiUrl}/customers/${id}/history`));
   }
 
   async makePayment(payment: { customerId: number, amount: number, method: string }) {

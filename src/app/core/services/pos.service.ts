@@ -26,6 +26,10 @@ export class PosService {
     return firstValueFrom(this.http.post<Product>(`${this.apiUrl}/products`, product));
   }
 
+  async updateProduct(id: number, product: Partial<Product>) {
+    return firstValueFrom(this.http.put<Product>(`${this.apiUrl}/products/${id}`, product));
+  }
+
   async processSale(sale: Sale) {
     return firstValueFrom(this.http.post<any>(`${this.apiUrl}/sales`, sale));
   }
