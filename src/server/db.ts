@@ -3,7 +3,15 @@ import { join } from 'node:path';
 import fs from 'node:fs';
 
 // Initialize DB
-const dbPath = join(process.cwd(), 'pos.db');
+const isVercel = process.env['VERCEL'] === '1';
+const dbPath = isVercel ? join('/tmp', 'pos.db') : join(process.cwd(), 'pos.db');
+
+if (isVercel && !fs.existsSync(dbPath)) {
+  console.log('Running on Vercel, ensuring /tmp/pos.db exists...');
+  // Optional: You could copy a template db from the project root if it exists
+  // For now, let better-sqlite3 create it and we'll rely on initDB() seeding.
+}
+
 const db = new Database(dbPath);
 
 // Enable WAL mode for better concurrency

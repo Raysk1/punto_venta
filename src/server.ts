@@ -15,7 +15,11 @@ const app = express();
 const angularApp = new AngularNodeAppEngine();
 
 // Initialize Database
-initDB();
+try {
+  initDB();
+} catch (error) {
+  console.error('Failed to initialize database:', error);
+}
 
 // Middleware
 app.use(express.json());
